@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NeoWidget</title>
+<style>
+  :root {
+    --bg: #FFF4D2;
+    --card: #FFFFFF;
+    --text: #111111;
+    --accent: #FFDE59;
+    --green: #B8F2C8;
+    --pink: #FF90E8;
+    --blue: #A6FAFF;
+    --red: #FF6B6B;
+    --border: 3px solid #111111;
+    --shadow: 4px 4px 0px #111111;
+  }
+  body.dark {
+    --bg: #181818;
+    --card: #242424;
+    --text: #F5F5F5;
+    --accent: #EAB308;
+    --green: #166534;
+    --pink: #BE185D;
+    --blue: #0E7490;
+    --red: #DC2626;
+    --border: 3px solid #F5F5F5;
+    --shadow: 4px 4px 0px #F5F5F5;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 480px;
+    margin-inline: auto;
+    min-height: 100vh;
+    transition: background 0.2s, color 0.2s;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent);
+    color: #111111;
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+  }
+  body.dark .header { color: #111111; }
+  .header-left h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+  .date {
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0.85;
+  }
+  .header-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: var(--card);
+    color: var(--text);
+    border: var(--border);
+    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body.dark .icon-btn { box-shadow: 2px 2px 0px #F5F5F5; }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 10px 6px;
+    font-size: 14px;
+    font-weight: 900;
+    background: var(--card);
+    color: var(--text);
+    border: var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .tab-btn.active {
+    background: var(--blue);
+    color: #111111;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px #111111;
+  }
+  body.dark .tab-btn.active { color: #FFFFFF; box-shadow: 2px 2px 0px #F5F5F5; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .add-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  input[type="text"], textarea {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    box-shadow: var(--shadow);
+  }
+  textarea {
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  .add-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 900;
+    background: var(--pink);
+    color: #111111;
+    border: var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  body.dark .add-btn { color: #FFFFFF; }
+  .add-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #111; }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .card.done { background: var(--green); }
+  .card.done .item-text { text-decoration: line-through; opacity: 0.75; }
+  .check {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #111111;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    background: #FFFFFF;
+    color: #111111;
+    flex-shrink: 0;
+  }
+  body.dark .check { border-color: #F5F5F5; }
+  .item-content { flex: 1; min-width: 0; }
+  .item-text {
+    font-size: 15px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+  .streak {
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 3px;
+    opacity: 0.85;
+  }
+  .del {
+    background: var(--red);
+    border: 2px solid #111111;
+    border-radius: 6px;
+    color: #FFFFFF;
+    font-weight: 900;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  body.dark .del { border-color: #F5F5F5; }
+  .note-card {
+    background: var(--card);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .note-text {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.75;
+  }
+  .empty {
+    text-align: center;
+    font-weight: 800;
+    padding: 24px 12px;
+    opacity: 0.65;
+    border: 2px dashed var(--text);
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>NEOWIDGET</h1>
+    <div class="date" id="todayDate"></div>
+  </div>
+  <div class="header-btns">
+    <button class="icon-btn" id="soundBtn" title="Sound Toggle" onclick="toggleSound()">🔊</button>
+    <button class="icon-btn" id="themeBtn" title="Day/Night Mode" onclick="toggleTheme()">🌙</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('tasks', this)">Tasks</button>
+  <button class="tab-btn" onclick="switchTab('habits', this)">Habits</button>
+  <button class="tab-btn" onclick="switchTab('notes', this)">Notes</button>
+</div>
+
+<!-- TASKS PANEL -->
+<div id="tasks" class="panel active">
+  <div class="add-box">
+    <input type="text" id="taskInput" placeholder="Naya task likhein..." />
+    <button class="add-btn" onclick="addTask()">+ ADD</button>
+  </div>
+  <div id="taskList"></div>
+</div>
+
+<!-- HABITS PANEL -->
+<div id="habits" class="panel">
+  <div class="add-box">
+    <input type="text" id="habitInput" placeholder="Nayi habit likhein..." />
+    <button class="add-btn" onclick="addHabit()">+ ADD</button>
+  </div>
+  <div id="habitList"></div>
+</div>
+
+<!-- NOTES PANEL -->
+<div id="notes" class="panel">
+  <textarea id="noteInput" placeholder="Quick note likhein..."></textarea>
+  <button class="add-btn" style="width:100%; margin-bottom:14px;" onclick="addNote()">+ SAVE NOTE</button>
+  <div id="noteList"></div>
+</div>
+
+<script>
+  // Date display
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
+  document.getElementById('todayDate').textContent =
+    now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+  // Sound effects using Web Audio API (no external files needed)
+  let soundOn = localStorage.getItem('neo_sound') !== 'off';
+  document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+
+  function playTone(freq = 520, duration = 0.08, type = 'triangle') {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    localStorage.setItem('neo_sound', soundOn ? 'on' : 'off');
+    document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) playTone(660, 0.08);
+  }
+
+  // Day/Night theme
+  if (localStorage.getItem('neo_theme') === 'dark') {
+    document.body.classList.add('dark');
+    document.getElementById('themeBtn').textContent = '☀️';
+  }
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark');
+    localStorage.setItem('neo_theme', isDark ? 'dark' : 'light');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    playTone(isDark ? 340 : 620, 0.07);
+  }
+
+  // Tabs
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    playTone(440, 0.05);
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // TASKS
+  let tasks = JSON.parse(localStorage.getItem('neo_tasks')) || [
+    { text: 'Morning Yoga', done: false },
+    { text: 'Study / Exam Prep', done: false },
+    { text: 'Cycling', done: false }
+  ];
+  function renderTasks() {
+    localStorage.setItem('neo_tasks', JSON.stringify(tasks));
+    const el = document.getElementById('taskList');
+    if (!tasks.length) {
+      el.innerHTML = '<div class="empty">Koi task nahi hai. Upar se naya add karein!</div>';
+      return;
+    }
+    el.innerHTML = tasks.map((t, i) => `
+      <div class="card ${t.done ? 'done' : ''}" onclick="toggleTask(${i})">
+        <div class="check">${t.done ? '✓' : ''}</div>
+        <div class="item-content"><div class="item-text">${escapeHtml(t.text)}</div></div>
+        <button class="del" onclick="event.stopPropagation(); deleteTask(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+  function addTask() {
+    const inp = document.getElementById('taskInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    tasks.push({ text: val, done: false });
+    inp.value = '';
+    playTone(580, 0.07);
+    renderTasks();
+  }
+  function toggleTask(i) {
+    tasks[i].done = !tasks[i].done;
+    playTone(tasks[i].done ? 760 : 320, 0.09);
+    renderTasks();
+  }
+  function deleteTask(i) {
+    tasks.splice(i, 1);
+    playTone(220, 0.08, 'sawtooth');
+    renderTasks();
+  }
+  document.getElementById('taskInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  // HABITS
+  let habits = JSON.parse(localStorage.getItem('neo_habits')) || [
+    { text: 'Morning Yoga (8 AM)', streak: 0, lastDone: '' },
+    { text: 'Home Workout', streak: 0, lastDone: '' },
+    { text: 'Journal Writing', streak: 0, lastDone: '' }
+  ];
+  function renderHabits() {
+    localStorage.setItem('neo_habits', JSON.stringify(habits));
+    const el = document.getElementById('habitList');
+    if (!habits.length) {
+      el.innerHTML = '<div class="empty">Koi habit nahi hai. Upar se naya add karein!</div>';
+      return;
+    }
+    el.innerHTML = habits.map((h, i) => {
+      const doneToday = h.lastDone === todayStr;
+      return `
+        <div class="card ${doneToday ? 'done' : ''}" onclick="toggleHabit(${i})">
+          <div class="check">${doneToday ? '✓' : ''}</div>
+          <div class="item-content">
+            <div class="item-text">${escapeHtml(h.text)}</div>
+            <div class="streak">🔥 Streak: ${h.streak} day${h.streak === 1 ? '' : 's'}</div>
+          </div>
+          <button class="del" onclick="event.stopPropagation(); deleteHabit(${i})">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+  function addHabit() {
+    const inp = document.getElementById('habitInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    habits.push({ text: val, streak: 0, lastDone: '' });
+    inp.value = '';
+    playTone(580, 0.07);
+    renderHabits();
+  }
+  function toggleHabit(i) {
+    const h = habits[i];
+    if (h.lastDone === todayStr) {
+      h.lastDone = '';
+      h.streak = Math.max(0, h.streak - 1);
+      playTone(320, 0.08);
+    } else {
+      h.lastDone = todayStr;
+      h.streak += 1;
+      playTone(800, 0.1);
+    }
+    renderHabits();
+  }
+  function deleteHabit(i) {
+    habits.splice(i, 1);
+    playTone(220, 0.08, 'sawtooth');
+    renderHabits();
+  }
+  document.getElementById('habitInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addHabit();
+  });
+
+  // NOTES
+  let notes = JSON.parse(localStorage.getItem('neo_notes')) || [];
+  function renderNotes() {
+    localStorage.setItem('neo_notes', JSON.stringify(notes));
+    const el = document.getElementById('noteList');
+    if (!notes.length) {
+      el.innerHTML = '<div class="empty">Abhi koi note save nahi hai.</div>';
+      return;
+    }
+    el.innerHTML = notes.map((n, i) => `
+      <div class="note-card">
+        <div class="note-text">${escapeHtml(n.text)}</div>
+        <div class="note-footer">
+          <span>${n.time}</span>
+          <button class="del" onclick="deleteNote(${i})">Delete</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  function addNote() {
+    const inp = document.getElementById('noteInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    const t = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    notes.unshift({ text: val, time: t });
+    inp.value = '';
+    playTone(620, 0.08);
+    renderNotes();
+  }
+  function deleteNote(i) {
+    notes.splice(i, 1);
+    playTone(220, 0.08, 'sawtooth');
+    renderNotes();
+  }
+
+  renderTasks();
+  renderHabits();
+  renderNotes();
+</script>
+</body>
+</html>
